@@ -140,16 +140,32 @@ class MfaConfig
     }
 
     /**
-     * Whether any guard, or the general list, filters on country.
+     * The ISO country codes that may never sign in, in upper case: the list of
+     * the guard when it has one of its own, else the general list. Empty means
+     * no country is denied.
+     *
+     * @return list<string>
+     */
+    public static function firewallDenyCountries(?string $guard = null): array
+    {
+        $countries = $guard === null ? null : config("mfa.guards.{$guard}.deny_countries");
+        $countries = is_array($countries) ? $countries : config('mfa.firewall.deny_countries');
+
+        return is_array($countries) ? array_values(array_map(fn ($code) => strtoupper((string) $code), $countries)) : [];
+    }
+
+    /**
+     * Whether any guard, or the general config, filters on country: through
+     * a list of allowed countries or a list of denied ones.
      */
     public static function firewallFiltersCountries(): bool
     {
-        if (self::firewallCountries() !== []) {
+        if (self::firewallCountries() !== [] || self::firewallDenyCountries() !== []) {
             return true;
         }
 
         foreach (self::guards() as $guard) {
-            if (self::firewallCountries($guard) !== []) {
+            if (self::firewallCountries($guard) !== [] || self::firewallDenyCountries($guard) !== []) {
                 return true;
             }
         }

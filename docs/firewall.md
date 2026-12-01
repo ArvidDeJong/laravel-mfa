@@ -1,7 +1,7 @@
 ---
 title: "Firewall"
 nav_order: 6
-description: "The login firewall of darvis/laravel-mfa: IP allow and deny list, a block after failed logins, a country filter per guard, on site locations with PIN login, and the middleware."
+description: "The login firewall of darvis/laravel-mfa: IP allow and deny list, a block after failed logins, a country filter and denied countries per guard, on site locations with PIN login, and the middleware."
 ---
 
 # Firewall
@@ -20,9 +20,10 @@ Every login is judged in a fixed order. The first rule that matches decides.
 | --- | --- | --- |
 | 1 | The address is on the deny list | Refused |
 | 2 | The address is blocked for too many failed logins | Refused |
-| 3 | The address is on the allow list or is a location | Let in |
-| 4 | The country of the address is not allowed for this guard | Refused |
-| 5 | Nothing matched | Let in |
+| 3 | The country of the address is denied for this guard | Refused |
+| 4 | The address is on the allow list or is a location | Let in |
+| 5 | The country of the address is not allowed for this guard | Refused |
+| 6 | Nothing matched | Let in |
 
 A login the firewall refuses throws `Darvis\Mfa\Exceptions\BlockedException`. Its message says why and reveals nothing about any account, so you may show it as is.
 
@@ -119,6 +120,28 @@ Schedule::command('mfa:geoip-update')->monthlyOn(3);
 The data is DB-IP's free IP to Country Lite database, which asks for a link to [db-ip.com](https://db-ip.com) on your site.
 
 An address whose country is unknown is refused, unless you set `firewall.allow_unknown_country`. When the database file cannot be read the filter refuses as well: it fails closed.
+
+## Denied countries
+
+`countries` lists who may sign in, and an allow rule or a location still lets an address past it. `deny_countries` is the opposite: countries that may never sign in, whatever else matches. It is checked after the deny list and the block for failed logins, and before the allow list, the locations and the allow rules in the database. It is empty by default.
+
+```php
+'firewall' => ['deny_countries' => ['KP'], 'enabled' => true],
+
+'guards' => [
+    'staff' => ['channels' => ['mail', 'authenticator'], 'deny_countries' => ['KP', 'RU'], 'home' => '/cms', 'identifier' => 'email', 'remember' => true],
+],
+```
+
+| Value of `guards.<guard>.deny_countries` | Meaning |
+| --- | --- |
+| `['KP', 'RU']` | Never from these countries, as ISO codes |
+| `[]` | No denied countries for this guard |
+| `null` or left out | Follow `firewall.deny_countries` |
+
+A refusal has its own reason, `Verdict::DENIED_COUNTRY` (`blocked_denied_country` in the login log), so you can tell it apart from the country filter. The visitor sees the same message as for the country filter.
+
+An address whose country cannot be told is not refused by this list. Whether it may sign in is left to `countries` and `allow_unknown_country`.
 
 ## Locations and PIN
 

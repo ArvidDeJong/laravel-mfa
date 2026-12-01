@@ -22,6 +22,7 @@ One entry per guard the package serves.
 | --- | --- | --- |
 | `guards.<guard>.channels` | `mail`, `authenticator`, `recovery` | The ways to sign in, see [Channels](channels.md) |
 | `guards.<guard>.countries` | `null` | Countries this guard may sign in from. `null` follows `firewall.countries`, `[]` is no filter |
+| `guards.<guard>.deny_countries` | `null` | Countries this guard may never sign in from, even from an allowed address or a location. `null` follows `firewall.deny_countries`, `[]` is none |
 | `guards.<guard>.home` | `/` | Where a mailed link lands |
 | `guards.<guard>.identifier` | `email` | The column a user signs in with |
 | `guards.<guard>.layout` | `null` | The Blade layout of the screens for this guard |
@@ -68,6 +69,7 @@ See [Firewall](firewall.md).
 | `firewall.block_minutes` | 15 | |
 | `firewall.ipv6_prefix` | 64 | |
 | `firewall.countries` | none | |
+| `firewall.deny_countries` | none | |
 | `firewall.allow_unknown_country` | false | |
 | `firewall.country_driver` | `database` | `MFA_COUNTRY_DRIVER` |
 | `firewall.country_database` | `storage/app/mfa/country.mmdb` | |
@@ -154,7 +156,7 @@ The values of `result`:
 | `inactive` | The account is not active |
 | `not_allowed` | The account switched the channel off |
 | `throttled` | Too many tries |
-| `blocked_ip`, `blocked_attempts`, `blocked_country` | The firewall refused the address |
+| `blocked_ip`, `blocked_attempts`, `blocked_country`, `blocked_denied_country` | The firewall refused the address |
 | `emergency`, `emergency_link_issued` | A login or a link during an emergency |
 
 ## Translations and views

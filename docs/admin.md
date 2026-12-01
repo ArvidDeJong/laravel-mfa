@@ -65,7 +65,7 @@ use Darvis\Mfa\Support\Overview;
 $overview = app(Overview::class);
 
 $overview->firewall();          // enabled, and the fixed allow, deny and location lists
-$overview->guards();            // per guard: channels, countries, resilient, skipped in an emergency
+$overview->guards();            // per guard: channels, countries, deny_countries, resilient, skipped in an emergency
 $overview->blocks();            // blocked now; each rule has range, identifiers and expires_at
 $overview->pastBlocks();        // blocked before, with lifted_by
 $overview->users('staff');      // paginated: identifier, channels set up, fallback

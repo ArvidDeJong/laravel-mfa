@@ -251,7 +251,7 @@ test('troubleshooting quotes the messages of the package literally', function ()
     $messages = require dirname(__DIR__).'/resources/lang/en/mfa.php';
     $page = (string) file_get_contents(docsPath('troubleshooting.md'));
 
-    foreach (['blocked_attempts', 'blocked_country', 'blocked_ip'] as $key) {
+    foreach (['blocked_attempts', 'blocked_country', 'blocked_denied_country', 'blocked_ip'] as $key) {
         expect($page)->toContain($messages[$key]);
     }
 

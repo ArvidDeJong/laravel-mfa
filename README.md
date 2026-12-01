@@ -48,7 +48,7 @@ Around those channels:
 
 1. A resilience check, `php artisan mfa:check`, that tells you which guards would be locked out when one service fails.
 2. An emergency mode with an end time, for the day a provider is down.
-3. A login firewall: allow and deny list, a block after failed logins, a country filter per guard, on site locations.
+3. A login firewall: allow and deny list, a block after failed logins, a country filter and denied countries per guard, on site locations.
 4. Screens for the login, the user's security settings, a sign-in overview, the firewall and the login log, when Livewire and Flux are installed.
 5. A Laravel Boost guideline and skill, and migration guides written for AI coding agents.
 
@@ -120,7 +120,7 @@ Full documentation: **https://arviddejong.github.io/laravel-mfa/**
 2. [Your first login screen](docs/first-login.md): a working login with one route, or your own screen on the facade
 3. [Channels](docs/channels.md): mail, text message, authenticator app, recovery codes, password and PIN
 4. [Password plus a second step](docs/two-step.md): a login in two steps, and switching a channel off for one account
-5. [Firewall](docs/firewall.md): allow and deny list, the block after failed logins, the country filter, locations and PIN
+5. [Firewall](docs/firewall.md): allow and deny list, the block after failed logins, the country filter, denied countries, locations and PIN
 6. [Screens for your admin](docs/admin.md): who is blocked, which countries may sign in and which methods each user has
 7. [When a provider is down](docs/outage.md): the resilience check, the emergency mode and a one time link
 8. [Configuration](docs/configuration.md): every setting, the hooks for your own mail and link route, and the events

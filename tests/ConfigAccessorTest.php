@@ -36,6 +36,8 @@ it('returns the values the config file ships', function () {
         ->and(MfaConfig::firewallList('locations'))->toBe($config['firewall']['locations'])
         ->and(MfaConfig::firewallCountries())->toBe($config['firewall']['countries'])
         ->and(MfaConfig::firewallCountries('web'))->toBe($config['guards']['web']['countries'] ?? $config['firewall']['countries'])
+        ->and(MfaConfig::firewallDenyCountries())->toBe($config['firewall']['deny_countries'])
+        ->and(MfaConfig::firewallDenyCountries('web'))->toBe($config['guards']['web']['deny_countries'] ?? $config['firewall']['deny_countries'])
         ->and(MfaConfig::firewallFiltersCountries())->toBeFalse()
         ->and(MfaConfig::firewallAllowUnknownCountry())->toBe($config['firewall']['allow_unknown_country'])
         ->and(MfaConfig::firewallBlockAfterAttempts())->toBe($config['firewall']['block_after_attempts'])

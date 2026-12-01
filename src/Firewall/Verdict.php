@@ -15,6 +15,12 @@ class Verdict
 
     public const COUNTRY = 'blocked_country';
 
+    /**
+     * The country of the address is on a deny_countries list. Checked before
+     * the allow list, locations and allow rules, so no exception lets it in.
+     */
+    public const DENIED_COUNTRY = 'blocked_denied_country';
+
     private function __construct(
         public readonly bool $allowed,
         public readonly ?string $reason = null,

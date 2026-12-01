@@ -46,9 +46,19 @@ it('tells per guard its channels, its countries and whether login survives an ou
     expect($guards['staff']['channels'])->toBe(['mail'])
         ->and($guards['staff']['countries'])->toBe(['NL'])
         ->and($guards['staff']['resilient'])->toBeFalse()
+        ->and($guards['staff']['deny_countries'])->toBe([])
         ->and($guards['web']['countries'])->toBe([])
         ->and($guards['web']['resilient'])->toBeTrue()
         ->and(app(Overview::class)->firewall()['enabled'])->toBeTrue();
+});
+
+it('tells per guard the countries it may never sign in from', function () {
+    config(['mfa.firewall.enabled' => true, 'mfa.firewall.deny_countries' => ['kp'], 'mfa.guards.staff.deny_countries' => []]);
+
+    $guards = collect(app(Overview::class)->guards())->keyBy('guard');
+
+    expect($guards['web']['deny_countries'])->toBe(['KP'])
+        ->and($guards['staff']['deny_countries'])->toBe([]);
 });
 
 it('tells per user which ways in they have set up and whether they have a fallback', function () {

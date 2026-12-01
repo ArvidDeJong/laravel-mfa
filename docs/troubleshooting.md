@@ -59,7 +59,7 @@ php artisan mfa:unblock-ip 203.0.113.9
 | The country filter refuses you | `php artisan mfa:allow-ip <your address> --until=<date> --note="..."` |
 | Mail is down and you have no other channel | `php artisan mfa:link <guard> <your email>` |
 
-An allow rule lets you past the country filter. It does not lift a block for wrong passwords, unless the rule is marked never block.
+An allow rule lets you past the country filter. It does not lift a block for wrong passwords, unless the rule is marked never block. It does not let you in from a country on `deny_countries` either: take the country off that list.
 
 ## The country filter refuses everybody {#the-country-filter-refuses-everybody}
 
@@ -89,7 +89,7 @@ The screens ask the `manageMfa` gate. Without that gate they only open in the lo
 | Message | Cause |
 | --- | --- |
 | Too many failed logins from this address. Try again later. | The address is blocked after wrong tries. It ends by itself, or lift it with `mfa:unblock-ip` |
-| Signing in is not possible from this country. | The country filter of that guard refuses the country of the address |
+| Signing in is not possible from this country. | The country filter of that guard refuses the country of the address, or the country is on `deny_countries` (the login log says `blocked_denied_country`) |
 | Signing in is not possible from this address. | The address is on the deny list, or there is no address at all |
 
 ### Messages a developer can see
