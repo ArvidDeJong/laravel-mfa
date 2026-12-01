@@ -62,9 +62,10 @@ return [
     |
     |   1. on the deny list                         refused
     |   2. blocked after too many failed logins     refused
-    |   3. on the allow list, or a location         let in, from any country
-    |   4. from a country that is not allowed       refused
-    |   5. anything else                            let in
+    |   3. from a country on deny_countries         refused, whatever 4 says
+    |   4. on the allow list, or a location         let in, from any other country
+    |   5. from a country that is not allowed       refused
+    |   6. anything else                            let in
     |
     | allow, deny, locations: IP addresses or CIDR ranges that never change.
     | Addresses that come and go (a colleague abroad, an extra office) are
@@ -87,6 +88,12 @@ return [
     | site sign in from anywhere. A country that cannot be told is refused unless
     | "allow_unknown_country" is on: the filter fails closed.
     |
+    | deny_countries: ISO codes that may never sign in, such as ['KP']. Empty
+    | by default. Unlike "countries" this list wins over the allow list,
+    | locations and allow rules in the database. A guard can have a list of its
+    | own (guards.*.deny_countries). A country that cannot be told is not
+    | refused by this list; "countries" and "allow_unknown_country" decide.
+    |
     | country_driver: database (a local file, needs geoip2/geoip2 and
     | "php artisan mfa:geoip-update"), header (a proxy such as Cloudflare
     | names the country) or none.
@@ -103,6 +110,7 @@ return [
         'country_driver' => env('MFA_COUNTRY_DRIVER', 'database'),
         'country_header' => 'CF-IPCountry',
         'deny' => [],
+        'deny_countries' => [],
         'enabled' => (bool) env('MFA_FIREWALL', false),
         'ipv6_prefix' => 64,
         'locations' => [],
@@ -120,6 +128,9 @@ return [
     | countries:  the country filter of the firewall for this guard alone, such
     |             as ['NL'] for a CMS; [] switches the filter off for this
     |             guard, null follows firewall.countries
+    | deny_countries: countries this guard may never sign in from, even from
+    |             an allowed address or a location; [] switches it off for
+    |             this guard, null follows firewall.deny_countries
     | home:       where a mailed link lands after a successful login
     | identifier: the column a visitor types to say who they are
     | layout:     the Blade layout of this guard's login and settings screens
@@ -133,6 +144,7 @@ return [
         'web' => [
             'channels' => ['mail', 'authenticator', 'recovery'],
             'countries' => null,
+            'deny_countries' => null,
             'home' => '/',
             'identifier' => 'email',
             'layout' => null,

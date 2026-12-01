@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-01
+
+### Added
+
+- Documentation site in `docs/` for GitHub Pages (Jekyll, Just the Docs): installation, a first login screen, channels, a login in two steps, the firewall, screens for the admin, what to do in an outage, configuration, commands, testing, security, troubleshooting, the migration guides and an FAQ, with `llms.txt` and structured data. `tests/DocsSiteTest.php` keeps the pages in step with the config, the commands and the messages.
+- `firewall.deny_countries` and `guards.<guard>.deny_countries`: countries that may never sign in, empty by default. `Firewall::decide()` refuses them after the deny list and the block for failed logins, and before the allow list, locations and allow rules, with the new reason `Verdict::DENIED_COUNTRY` (`blocked_denied_country`, with a message and a login log result in `en` and `nl`). An address whose country cannot be told is left to the country filter. `MfaConfig::firewallDenyCountries()` reads the list.
+- The `Overview` screen and `Support\Overview::guards()` show the denied countries per guard (`deny_countries`).
+
+### Changed
+
+- The country source is also asked when only `deny_countries` is set, so the login log records the country then too.
+- The README is the quick start and links to the documentation site.
+
 ## [1.2.0] - 2026-11-17
 
 ### Added

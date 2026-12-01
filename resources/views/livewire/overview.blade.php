@@ -31,7 +31,12 @@
                                 @endforelse
                             </div>
                         </flux:table.cell>
-                        <flux:table.cell>{{ $row['countries'] === [] ? __('mfa::mfa.overview_every_country') : implode(', ', $row['countries']) }}</flux:table.cell>
+                        <flux:table.cell>
+                            {{ $row['countries'] === [] ? __('mfa::mfa.overview_every_country') : implode(', ', $row['countries']) }}
+                            @if ($row['deny_countries'] !== [])
+                                <div class="text-red-600 dark:text-red-400">{{ __('mfa::mfa.overview_deny_countries') }}: {{ implode(', ', $row['deny_countries']) }}</div>
+                            @endif
+                        </flux:table.cell>
                         <flux:table.cell>
                             <flux:badge :color="$row['resilient'] ? 'green' : 'red'">{{ $row['resilient'] ? __('mfa::mfa.overview_survives') : __('mfa::mfa.overview_at_risk') }}</flux:badge>
                         </flux:table.cell>

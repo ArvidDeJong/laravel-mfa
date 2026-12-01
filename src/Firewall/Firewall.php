@@ -15,7 +15,8 @@ use Symfony\Component\HttpFoundation\IpUtils;
  * Decides from where somebody may try to sign in.
  *
  * The order is fixed, see config/mfa.php: the deny list, the block for too
- * many failed logins, the allow list and locations, the country filter.
+ * many failed logins, the denied countries, the allow list and locations,
+ * the country filter.
  * Only the address Laravel reports for the request counts, so the trusted
  * proxies of the application decide what that is; a visitor cannot pick an
  * address with a header.
@@ -67,11 +68,27 @@ class Firewall
             return Verdict::refuse(Verdict::TOO_MANY_FAILURES, $block->expires_at);
         }
 
+        // The country source is asked once, and only when a list needs it.
+        $resolved = false;
+        $code = null;
+        $country = function () use ($ip, &$resolved, &$code): ?string {
+            if (! $resolved) {
+                $code = $this->countries->driver()->country($ip);
+                $resolved = true;
+            }
+
+            return $code;
+        };
+
+        if ($this->countryDenied($guard, $country)) {
+            return Verdict::refuse(Verdict::DENIED_COUNTRY);
+        }
+
         if ($this->inList('allow', $ip) || $this->inList('locations', $ip) || $this->matching($ip, $guard, FirewallRule::ALLOW)->isNotEmpty()) {
             return Verdict::allow();
         }
 
-        return $this->countryAllows($ip, $guard) ? Verdict::allow() : Verdict::refuse(Verdict::COUNTRY);
+        return $this->countryAllows($guard, $country) ? Verdict::allow() : Verdict::refuse(Verdict::COUNTRY);
     }
 
     /**
@@ -230,7 +247,30 @@ class Firewall
         $this->rules = [];
     }
 
-    private function countryAllows(string $ip, ?string $guard): bool
+    /**
+     * Whether the country of the address is on the deny_countries list of the
+     * guard. A country that cannot be told is not denied here; the country
+     * filter decides about that.
+     *
+     * @param  callable(): ?string  $country
+     */
+    private function countryDenied(?string $guard, callable $country): bool
+    {
+        $denied = MfaConfig::firewallDenyCountries($guard);
+
+        if ($denied === []) {
+            return false;
+        }
+
+        $code = $country();
+
+        return $code !== null && $code !== '' && in_array(strtoupper($code), $denied, true);
+    }
+
+    /**
+     * @param  callable(): ?string  $country
+     */
+    private function countryAllows(?string $guard, callable $country): bool
     {
         $allowed = MfaConfig::firewallCountries($guard);
 
@@ -238,9 +278,9 @@ class Firewall
             return true;
         }
 
-        $country = $this->countries->driver()->country($ip);
+        $code = $country();
 
-        return $country === null ? MfaConfig::firewallAllowUnknownCountry() : in_array(strtoupper($country), $allowed, true);
+        return $code === null ? MfaConfig::firewallAllowUnknownCountry() : in_array(strtoupper($code), $allowed, true);
     }
 
     private function inList(string $list, string $ip): bool

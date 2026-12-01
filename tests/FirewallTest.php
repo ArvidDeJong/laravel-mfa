@@ -101,6 +101,80 @@ it('lets an allowed address in from any country, until its rule runs out', funct
     expect($firewall->allows('203.0.113.9'))->toBeFalse();
 });
 
+it('refuses a denied country before an allow rule, the allow list and a location', function () {
+    countries(['203.0.113.9' => 'KP', '203.0.113.10' => 'KP', '203.0.113.11' => 'KP']);
+    $firewall = firewall(['allow' => ['203.0.113.10'], 'deny_countries' => ['kp'], 'locations' => ['203.0.113.11']]);
+
+    rule(['range' => '203.0.113.9', 'never_block' => true]);
+
+    expect($firewall->decide('203.0.113.9')->reason)->toBe(Verdict::DENIED_COUNTRY)
+        ->and($firewall->decide('203.0.113.10')->reason)->toBe(Verdict::DENIED_COUNTRY)
+        ->and($firewall->decide('203.0.113.11')->reason)->toBe(Verdict::DENIED_COUNTRY);
+});
+
+it('changes nothing without a list of denied countries', function () {
+    countries(['203.0.113.9' => 'KP', '203.0.113.10' => 'KP', '203.0.113.11' => 'KP']);
+    $firewall = firewall(['allow' => ['203.0.113.10'], 'countries' => ['NL'], 'locations' => ['203.0.113.11']]);
+
+    rule(['range' => '203.0.113.9']);
+
+    expect($firewall->allows('203.0.113.9'))->toBeTrue()
+        ->and($firewall->allows('203.0.113.10'))->toBeTrue()
+        ->and($firewall->allows('203.0.113.11'))->toBeTrue()
+        ->and($firewall->decide('198.51.100.1')->reason)->toBe(Verdict::COUNTRY);
+});
+
+it('keeps the deny list and the block for failed logins before a denied country', function () {
+    countries(['203.0.113.9' => 'KP']);
+    $firewall = firewall(['block_after_attempts' => 1, 'deny_countries' => ['KP']]);
+
+    $firewall->registerFailure('203.0.113.9');
+
+    expect($firewall->decide('203.0.113.9')->reason)->toBe(Verdict::TOO_MANY_FAILURES);
+
+    config(['mfa.firewall.deny' => ['203.0.113.9']]);
+
+    expect($firewall->decide('203.0.113.9')->reason)->toBe(Verdict::DENIED);
+});
+
+it('leaves an unknown country to the country filter, not to the denied countries', function () {
+    countries([]);
+    $firewall = firewall(['deny_countries' => ['KP']]);
+
+    expect($firewall->allows('203.0.113.9'))->toBeTrue();
+
+    config(['mfa.firewall.countries' => ['NL']]);
+
+    expect($firewall->decide('203.0.113.9')->reason)->toBe(Verdict::COUNTRY);
+});
+
+it('denies countries per guard, and lets a guard switch the general list off', function () {
+    countries(['203.0.113.9' => 'RU']);
+    $firewall = firewall(['allow' => ['203.0.113.9']]);
+    config(['mfa.guards.staff.deny_countries' => ['RU']]);
+
+    expect($firewall->decide('203.0.113.9', 'staff')->reason)->toBe(Verdict::DENIED_COUNTRY)
+        ->and($firewall->allows('203.0.113.9', 'web'))->toBeTrue()
+        ->and($firewall->country('203.0.113.9'))->toBe('RU');
+
+    config(['mfa.firewall.deny_countries' => ['RU'], 'mfa.guards.staff.deny_countries' => []]);
+
+    expect($firewall->allows('203.0.113.9', 'staff'))->toBeTrue()
+        ->and($firewall->decide('203.0.113.9', 'web')->reason)->toBe(Verdict::DENIED_COUNTRY);
+});
+
+it('refuses a login from a denied country with its own message and log result', function () {
+    countries(['127.0.0.1' => 'KP']);
+    firewall(['deny_countries' => ['KP'], 'locations' => ['127.0.0.1']]);
+    $this->staff();
+
+    expect(fn () => Mfa::request('staff', 'jan@example.com'))
+        ->toThrow(BlockedException::class, __('mfa::mfa.blocked_denied_country'));
+
+    expect(LoginAttempt::query()->where('result', Verdict::DENIED_COUNTRY)->count())->toBe(1)
+        ->and(__('mfa::mfa.result_blocked_denied_country'))->not->toBe('mfa::mfa.result_blocked_denied_country');
+});
+
 it('filters one guard on country and leaves the other alone', function () {
     countries(['203.0.113.9' => 'ES']);
     $firewall = firewall(['countries' => []]);

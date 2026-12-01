@@ -44,6 +44,7 @@ try {
 - Somebody locked out by wrong passwords and signed in nowhere: `php artisan mfa:unblock-ip <address>`. An allow rule does not lift a block unless it is marked never block.
 - An application that already has a country filter, an allow list or a failed login block of its own: follow `docs/migrating/own-firewall.md`.
 - Country filter: `firewall.countries` for every guard, or `guards.<guard>.countries` for one. Filter the CMS guard, not the visitors of a site, unless asked otherwise.
+- Countries that may never sign in: `firewall.deny_countries`, or `guards.<guard>.deny_countries` for one guard. Unlike `countries` it wins over the allow list, locations and allow rules; the refusal reason is `Verdict::DENIED_COUNTRY` (`blocked_denied_country`). An unknown country is not refused by it.
 - When routes use `mfa.firewall`, also add `Darvis\Mfa\Http\Middleware\EnforceFirewall` to Livewire's persistent middleware; Livewire updates skip the middleware of the page otherwise. Put `mfa.firewall` after `auth` in a route group.
 - A login in two steps: `Mfa::checkSecret($guard, $email, 'password', $password)` (no login), then `Mfa::request()` and `Mfa::loginWithCode()`. Do not check the password yourself; the package throttles, logs and counts it.
 - To switch a channel off for one account (for example the mailed code once a passkey exists), implement `Darvis\Mfa\Contracts\RestrictsChannels` on the model instead of branching in the login screen.

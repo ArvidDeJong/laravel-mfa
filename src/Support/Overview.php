@@ -31,11 +31,12 @@ class Overview
     ) {}
 
     /**
-     * Per guard: its channels, the countries it may sign in from, whether
+     * Per guard: its channels, the countries it may sign in from, the
+     * countries it may never sign in from, whether
      * login survives the loss of one outside service, and the channels an
      * emergency skips right now.
      *
-     * @return list<array{guard: string, channels: list<string>, countries: list<string>, resilient: bool, skipped: list<string>}>
+     * @return list<array{guard: string, channels: list<string>, countries: list<string>, deny_countries: list<string>, resilient: bool, skipped: list<string>}>
      */
     public function guards(): array
     {
@@ -48,6 +49,7 @@ class Overview
                 'guard' => $guard,
                 'channels' => array_map(fn (Channel $channel) => $channel->name(), $channels),
                 'countries' => $this->firewall->enabled() ? MfaConfig::firewallCountries($guard) : [],
+                'deny_countries' => $this->firewall->enabled() ? MfaConfig::firewallDenyCountries($guard) : [],
                 'resilient' => $this->mfa->resilient($guard),
                 'skipped' => array_values(array_map(
                     fn (Channel $channel) => $channel->name(),

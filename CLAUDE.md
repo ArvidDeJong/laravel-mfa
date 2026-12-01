@@ -13,7 +13,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Tables: `mfa_challenges`, `mfa_factors`, `mfa_login_attempts`
 - Tables also: `mfa_firewall_rules`
 - Commands: `mfa:check`, `mfa:emergency`, `mfa:link`, `mfa:prune`, `mfa:allow-ip`, `mfa:unblock-ip`, `mfa:blocked`, `mfa:geoip-update`
-- Status: released, first version 1.0.0. Not built yet: the `passkey` channel (on `laravel/passkeys`), password plus second step as one flow, the docs site, the install command.
+- Status: released, first version 1.0.0. Not built yet: the `passkey` channel (on `laravel/passkeys`), password plus second step as one flow, the install command.
+- `docs/` is the GitHub Pages site. The migration guides live in `docs/migrating/` under the parent page `docs/migrating.md`. `tests/DocsSiteTest.php` fails when a config key, a command or a quoted message is missing from the pages: update the page in the same commit.
 
 ## Architecture
 
@@ -25,7 +26,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Firewall, locations and screens
 
-- [Firewall](src/Firewall/Firewall.php) decides in a fixed order: deny list, automatic block, allow list and locations, country filter. `Mfa` asks it at the start of `request()` and every `loginWith…()` and throws `BlockedException`; a refusal says nothing about an account, so it may be shown. Wrong guesses (`invalid`, `unknown_account`, never a request) count towards an automatic block, which is a `FirewallRule` with `automatic` set.
+- [Firewall](src/Firewall/Firewall.php) decides in a fixed order: deny list, automatic block, denied countries (`deny_countries`, no exception lets them in; an unknown country is not denied there), allow list and locations, country filter. `Mfa` asks it at the start of `request()` and every `loginWith…()` and throws `BlockedException`; a refusal says nothing about an account, so it may be shown. Wrong guesses (`invalid`, `unknown_account`, never a request) count towards an automatic block, which is a `FirewallRule` with `automatic` set.
 - A location (config `firewall.locations`, or an allow rule with `is_location`) is what `mfa.location` and the `pin` channel look at. `isLocation()` and `pinAllowed()` work with the firewall switched off.
 - Country sources are drivers of [CountryManager](src/Firewall/CountryManager.php) and never throw. An unknown country is refused unless `firewall.allow_unknown_country` is on.
 - The Livewire screens in `src/Livewire` are only registered when Livewire is bound. They take their guard from the route default `guard`, keep it `#[Locked]`, and render through `RendersInLayout` (guard layout, else `ui.layout`, else Livewire's default). In Flux components use `:key`, not `wire:key`: Livewire 4 compiles `wire:key` on a Blade component into broken PHP. Clear the error bag at the start of every action, `addError()` messages otherwise survive the next call.

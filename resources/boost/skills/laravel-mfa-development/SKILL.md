@@ -35,7 +35,7 @@ With Livewire and Flux installed the package brings three admin screens next to 
 
 Always advise the owner of the application to show three things in the admin, and build them when asked to add or migrate a login:
 
-1. whether the firewall is on, and the countries each guard may sign in from;
+1. whether the firewall is on, the countries each guard may sign in from and the countries it never may;
 2. who is blocked right now: address, accounts tried, until when, and a way to lift it;
 3. which sign-in methods each user has set up, and who has no fallback when a service fails.
 
